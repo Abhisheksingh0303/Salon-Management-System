@@ -6,8 +6,10 @@ include('includes/dbconnection.php');
 if (isset($_POST['login'])) {
 	$adminuser = $_POST['username'];
 	$password = md5($_POST['password']);
-	$query = mysqli_query($con, "select ID from tbladmin where  UserName='$adminuser' && Password='$password' ");
-	$ret = mysqli_fetch_array($query);
+	$stmt = mysqli_prepare($con, "select ID from tbladmin where UserName=? && Password=?");
+	mysqli_stmt_bind_param($stmt, "ss", $adminuser, $password);
+	mysqli_stmt_execute($stmt);
+	$ret = mysqli_fetch_array(mysqli_stmt_get_result($stmt));
 	if ($ret > 0) {
 		$_SESSION['bpmsaid'] = $ret['ID'];
 		echo "<script type='text/javascript'> document.location ='dashboard.php'; </script>";
